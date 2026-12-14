@@ -1174,6 +1174,13 @@ func (s *TASFlavorSnapshot) assignPodSetGroup(
 	laterGroups bool,
 ) string {
 	opts := state.opts
+	if len(trs) > 2 {
+		reason := fmt.Sprintf("can only define groups of exactly 2 pod sets, got: %d pod set(s)", len(trs))
+		for _, tr := range trs {
+			state.result[tr.PodSet.Name] = tasPodSetAssignmentResult{FailureReason: reason}
+		}
+		return reason
+	}
 	leader, workers := findLeaderAndWorkers(trs)
 	assignments, leafAssignments, reason := s.findTopologyAssignment(
 		ctx,

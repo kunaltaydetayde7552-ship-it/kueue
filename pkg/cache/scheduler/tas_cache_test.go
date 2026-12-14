@@ -631,6 +631,15 @@ func TestFindTopologyAssignments(t *testing.T) {
 					`; all pods must fit in a single "kubernetes.io/hostname" topology domain`,
 			}},
 		},
+		"group with more than two PodSets is rejected without panic": {
+			nodes:  defaultNodes,
+			levels: defaultOneLevel,
+			podSets: []PodSetTestCase{
+				{podSetName: "a", podSetGroupName: new("group"), count: 1, wantReason: "can only define groups of exactly 2 pod sets, got: 3 pod set(s)"},
+				{podSetName: "b", podSetGroupName: new("group"), count: 1, wantReason: "can only define groups of exactly 2 pod sets, got: 3 pod set(s)"},
+				{podSetName: "c", podSetGroupName: new("group"), count: 1, wantReason: "can only define groups of exactly 2 pod sets, got: 3 pod set(s)"},
+			},
+		},
 		// group-z is split around group-a in the request list. The block holds
 		// two CPUs, and group-z's two PodSets take one each. First-seen order
 		// places that group before group-a, so group-a finds no CPU left.
